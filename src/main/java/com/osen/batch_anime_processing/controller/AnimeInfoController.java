@@ -17,31 +17,43 @@ import org.springframework.web.bind.annotation.PostMapping;
 
 
 
+
+
 @RestController
 @RequiredArgsConstructor
 public class AnimeInfoController {
     
     private final JobLauncher jobLauncher;
-    private final Job job;
-
+    private final Job job1; // esta inyectando el runJob
+    private final Job job2;
+    
     @PostMapping("/import")
-    public void importRawDataset() {
-        
-        JobParameters jobParameters = new JobParametersBuilder()
-                    .addLong("startAt", System.currentTimeMillis())
-                    .toJobParameters();                 
-
-        try {
-            jobLauncher.run(job, jobParameters);
-        }catch(JobExecutionAlreadyRunningException 
-                    | JobRestartException 
-                    | JobInstanceAlreadyCompleteException 
-                    | JobParametersInvalidException e) {
-            e.printStackTrace();
-        }
-
+    public String importRawDataset() {
+        return runJob(job1);
         
     }
     
+    @PostMapping("/anime-summary")
+    public String animeSummary() {
+        return runJob(job2);
+        
+    }
+    
+    private String runJob(Job job) {
+        JobParameters jobParameters = new JobParametersBuilder()
+                .addLong("startAt", System.currentTimeMillis()) // evita conflictos con ejecuciones anteriores
+                .toJobParameters();
+
+        try {
+            jobLauncher.run(job, jobParameters);
+            return job.getName() + " lanzado correctamente 🚀";
+        } catch (JobExecutionAlreadyRunningException 
+                | JobRestartException 
+                | JobInstanceAlreadyCompleteException 
+                | JobParametersInvalidException e) {
+            e.printStackTrace();
+            return "Error al ejecutar " + job.getName() + ": " + e.getMessage();
+        }
+    }
 
 }

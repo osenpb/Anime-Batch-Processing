@@ -12,5 +12,9 @@ public class ProcessorConfig {
         return new AnimeInfoProcessor();
     }
 
+    @Bean
+    public AnimeInfoToSummaryProcessor processor2() {
+        return new AnimeInfoToSummaryProcessor();
+    }
 
 }

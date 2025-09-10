@@ -39,7 +39,7 @@ public class ReaderConfig {
         DelimitedLineTokenizer lineTokenizer = new DelimitedLineTokenizer();
         lineTokenizer.setDelimiter(",");
         lineTokenizer.setStrict(false);
-        lineTokenizer.setNames("anime_id", "Name", "English_name", "Other_name","Score", "Genres", "Type", "Episodes", "Aired", "Studios", "Source", "Rating", "Popularity");
+        lineTokenizer.setNames("anime_id", "name", "english_name", "other_name","score", "genres", "type", "episodes", "aired", "studios", "source", "rating", "popularity");
         
         BeanWrapperFieldSetMapper<AnimeInfo> fieldSetMapper = new BeanWrapperFieldSetMapper<>();
         fieldSetMapper.setTargetType(AnimeInfo.class);
@@ -58,7 +58,7 @@ public class ReaderConfig {
     return new JdbcCursorItemReaderBuilder<AnimeInfo>()
             .name("readerFromDbA")
             .dataSource(dataSource)
-            .sql("SELECT * FROM anime_dataset_2023.anime_info WHERE genres = '%Sci%'") // criterio
+            .sql("SELECT anime_id, name, english_name, other_name, genres FROM anime_info WHERE genres LIKE '%Sci%'") // criterio
             .rowMapper(new BeanPropertyRowMapper<>(AnimeInfo.class))
             .build();
     }

@@ -1,5 +1,6 @@
 package com.osen.batch_anime_processing.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -13,9 +14,12 @@ import lombok.Setter;
 public class AnimeSummary {
     
     @Id
-    private Long anime_id;
-    private String Name;
-    private String English_name;
-    private String Other_name;
-
+    @Column(name = "anime_id")
+    private Long animeId;
+    private String name;
+    @Column(name = "english_name")
+    private String englishName;
+    @Column(name = "other_name")
+    private String otherName;
+    private String genres;
 }

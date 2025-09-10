@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.osen.batch_anime_processing.model.AnimeInfo;
+import com.osen.batch_anime_processing.model.AnimeSummary;
 import com.osen.batch_anime_processing.repositories.AnimeInfoRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -29,10 +30,10 @@ public class WriterConfig {
     }
 
     @Bean
-    public JdbcBatchItemWriter<AnimeInfo> writerToAnimeSummary(DataSource dataSource) {
-        return new JdbcBatchItemWriterBuilder<AnimeInfo>()
-            .dataSource(dataSource)
-            .sql("INSERT INTO anime_summary (anime_id, Name, English_name, Other_name) VALUES (:anime_id, :Name, :English_name, :Other_name)")
+    public JdbcBatchItemWriter<AnimeSummary> writerToAnimeSummary(DataSource dataSource) {
+        return new JdbcBatchItemWriterBuilder<AnimeSummary>()
+            .dataSource(dataSource) //toma la info del properties
+            .sql("INSERT INTO anime_summary (anime_id, name, english_name, other_name, genres) VALUES (:animeId, :name, :englishName, :otherName, :genres)")
             .beanMapped()
             .build();
     }

@@ -17,6 +17,7 @@ import org.springframework.core.task.TaskExecutor;
 import org.springframework.transaction.PlatformTransactionManager;
 
 import com.osen.batch_anime_processing.model.AnimeInfo;
+import com.osen.batch_anime_processing.model.AnimeSummary;
 
 import lombok.RequiredArgsConstructor;
 
@@ -25,13 +26,17 @@ import lombok.RequiredArgsConstructor;
 public class BatchJobConfig {
 
     private final FlatFileItemReader<AnimeInfo> itemReader;
-    private final RepositoryItemWriter<AnimeInfo> writer;
-    private final AnimeInfoProcessor processor;
-    private final JobRepository jobRepository;
-    private final PlatformTransactionManager platformTransactionManager;
-    private final JdbcBatchItemWriter<AnimeInfo> writerToAnimeSummary;
     private final JdbcCursorItemReader<AnimeInfo> readerFromDbAnimeInfoToDbAnimeSummary;
 
+    private final AnimeInfoProcessor processor;
+    private final AnimeInfoToSummaryProcessor processor2;
+
+    private final RepositoryItemWriter<AnimeInfo> writer;
+    private final JdbcBatchItemWriter<AnimeSummary> writerToAnimeSummary;
+
+    private final PlatformTransactionManager platformTransactionManager;
+    
+    private final JobRepository jobRepository;
 
     //CSV TO BD
     public Step step1() {
@@ -48,8 +53,9 @@ public class BatchJobConfig {
     //ANIMEINFO TO ANIMESUMMARY
     public Step step2() {
          return new StepBuilder("FromTableAToTableB", jobRepository)
-                                .<AnimeInfo, AnimeInfo>chunk(100, platformTransactionManager)
+                                .<AnimeInfo, AnimeSummary>chunk(100, platformTransactionManager)
                                 .reader(readerFromDbAnimeInfoToDbAnimeSummary)
+                                .processor(processor2)
                                 .writer(writerToAnimeSummary)
                                 .build();
     }
@@ -57,7 +63,7 @@ public class BatchJobConfig {
     @Bean 
     TaskExecutor taskExecutor() {
         SimpleAsyncTaskExecutor asyncTaskExecutor = new SimpleAsyncTaskExecutor();
-        asyncTaskExecutor.setConcurrencyLimit(10); 
+        asyncTaskExecutor.setConcurrencyLimit(15); 
         return asyncTaskExecutor;
         // gestiona con asincronia la cantidad que se quiere leer a la vez, esto mejora la performance. 
         // Depende de los recursos disponibles.
@@ -66,11 +72,16 @@ public class BatchJobConfig {
 
 
     @Bean
-    public Job runJob() {
+    public Job job1() {
         return new JobBuilder("importsAnimeInfo", jobRepository)
                     .start(step1())
-                    .next(step2())
                     .build();
+    }
+
+    @Bean Job job2() {
+        return new JobBuilder("ToOtherTable", jobRepository)
+            .start(step2())
+            .build();
     }
 
 
